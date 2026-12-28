@@ -2546,7 +2546,7 @@ def plot_hrv_fbands(frequencies=None,
         ax.set_title(f'({method_name})')
     ax.set_xlabel('Frequency (Hz)')
     ax.set_ylabel('Power (s$^2$/Hz)')
-    ax.set_xlim([0, 0.5])
+    ax.set_xlim([0, max(0.5, *(band[-1] for band in fbands.values()))])
 
     # plot spectrum
     ax.plot(frequencies, powers, linewidth=1, color='0.2')
@@ -2664,7 +2664,7 @@ def plot_hrv(rri,
     powers = fd_out['powers']
     fbands = fd_out['fbands']
     method_name = fd_out['freq_method']
-    freq_legends = {'LF/HF': fd_out['lf_hf']}
+    freq_legends = {'LF/HF': fd_out.get('lf_hf')}
     for key in fd_out.keys():
         if key.endswith('_rpwr'):
             freq_legends[key] = fd_out[key]
