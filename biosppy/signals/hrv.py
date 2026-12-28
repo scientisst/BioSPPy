@@ -498,7 +498,8 @@ def hrv_frequencydomain(rri=None, duration=None, freq_method='FFT',
     {fbands}_rpwr : float
         Relative power for each frequency band (nu).
     lf_hf : float
-        Ratio of LF-to-HF power.
+        Ratio of LF-to-HF power. Like lf_nu and hf_nu, only returned if both
+        the 'lf' and the 'hf' band were computed.
     lf_nu : float
         Ratio of LF to LF+HF power (nu).
     hf_nu :  float
@@ -562,20 +563,23 @@ def hrv_frequencydomain(rri=None, duration=None, freq_method='FFT',
                              ['frequencies', 'powers', 'freq_method'])
 
         # compute frequency bands
-        fb_out = compute_fbands(frequencies=frequencies, powers=powers, show=False)
+        fb_out = compute_fbands(frequencies=frequencies, powers=powers,
+                                fbands=fbands, show=False)
 
         out = out.join(fb_out)
 
-        # compute LF/HF ratio
-        lf_hf = fb_out['lf_pwr'] / fb_out['hf_pwr']
+        lf_hf = None
+        if 'lf_pwr' in fb_out.keys() and 'hf_pwr' in fb_out.keys():
+            # compute LF/HF ratio
+            lf_hf = fb_out['lf_pwr'] / fb_out['hf_pwr']
 
-        out = out.append(lf_hf, 'lf_hf')
+            out = out.append(lf_hf, 'lf_hf')
 
-        # compute LF and HF power in normal units
-        lf_nu = fb_out['lf_pwr'] / (fb_out['lf_pwr'] + fb_out['hf_pwr'])
-        hf_nu = 1 - lf_nu
+            # compute LF and HF power in normal units
+            lf_nu = fb_out['lf_pwr'] / (fb_out['lf_pwr'] + fb_out['hf_pwr'])
+            hf_nu = 1 - lf_nu
 
-        out = out.append([lf_nu, hf_nu], ['lf_nu', 'hf_nu'])
+            out = out.append([lf_nu, hf_nu], ['lf_nu', 'hf_nu'])
 
         # plot
         if show:
